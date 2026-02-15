@@ -11,6 +11,13 @@ const UserDetailsSchema = new mongoose.Schema({
             date: { type: Date, default: Date.now },
             count: Number
         }
+    ],
+    recycledItems: [
+        {
+            itemName: String,
+            date: { type: Date, default: Date.now },
+            count: Number
+        }
     ]
 }, {
     collection: "UserInfo"

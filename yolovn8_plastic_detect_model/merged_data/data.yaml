@@ -1,0 +1,8 @@
+# Merged plastic bottle detection - 4 classes
+path: F:/RESEARCH/yolovn8_plastic_detect_model/merged_data
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 4
+names: ['water_bottle', 'coca', 'pepsi', 'shampoo_bottle']

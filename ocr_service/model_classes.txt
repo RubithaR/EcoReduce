@@ -1,0 +1,1 @@
+{0: 'water_bottle', 1: 'coca', 2: 'pepsi', 3: 'shampoo_bottle'}

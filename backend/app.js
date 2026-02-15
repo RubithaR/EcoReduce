@@ -89,6 +89,22 @@ app.post("/add-debit", async (req, res) => {
     }
 });
 
+// add recycled api
+app.post("/add-recycled", async (req, res) => {
+    const { email, itemName, count } = req.body;
+    try {
+        const user = await User.findOne({ email });
+        if (!user) {
+            return res.send({ status: "error", data: "User not found" });
+        }
+        user.recycledItems.push({ itemName, count });
+        await user.save();
+        res.send({ status: "ok", data: "Recycled item added" });
+    } catch (error) {
+        res.send({ status: "error", data: error });
+    }
+});
+
 // get user data api
 app.post("/userData", async (req, res) => {
     const { email } = req.body;
@@ -97,7 +113,7 @@ app.post("/userData", async (req, res) => {
         if (!user) {
             return res.send({ status: "error", data: "User not found" });
         }
-        res.send({ status: "ok", data: user });
+        res.send({ status: "ok", data: { name: user.name, debits: user.debits, credit: user.credit, recycledItems: user.recycledItems } });
     } catch (error) {
         res.send({ status: "error", data: error });
     }
