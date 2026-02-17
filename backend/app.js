@@ -113,12 +113,91 @@ app.post("/userData", async (req, res) => {
         if (!user) {
             return res.send({ status: "error", data: "User not found" });
         }
-        res.send({ status: "ok", data: { name: user.name, debits: user.debits, credit: user.credit, recycledItems: user.recycledItems } });
+        res.send({ status: "ok", data: { name: user.name, debits: user.debits, credit: user.credit, recycledItems: user.recycledItems, trips: user.trips } });
     } catch (error) {
         res.send({ status: "error", data: error });
     }
 });
 
+// add trip api (rewards)
+app.post("/add-trip", async (req, res) => {
+    const { email, rvmName, distance, bottles, credits } = req.body;
+    try {
+        const user = await User.findOne({ email });
+        if (!user) {
+            return res.send({ status: "error", data: "User not found" });
+        }
+
+        user.credit = (user.credit || 0) + credits;
+        user.trips.push({ rvmName, distance, bottles, credits, date: new Date() });
+
+        await user.save();
+        res.send({ status: "ok", data: "Trip saved and credits added!" });
+    } catch (error) {
+        res.send({ status: "error", data: error });
+    }
+});
+
+
+// complete trip api (QR verification)
+app.post("/complete-trip", async (req, res) => {
+    const { email, rvmName, distance, bottles, credits } = req.body;
+    try {
+        const user = await User.findOne({ email });
+        if (!user) {
+            return res.send({ status: "error", data: "User not found" });
+        }
+
+        // 1. Add Credits
+        user.credit = (user.credit || 0) + credits;
+
+        // 2. Add Trip History
+        user.trips.push({ rvmName, distance, bottles, credits, date: new Date() });
+
+        // 3. Clear Bottles (Pending Recycle)
+        user.recycledItems = [];
+
+        // 4. Update Debits (Mark pending as recycled based on count)
+        if (user.debits && bottles > 0) {
+            let remaining = bottles;
+            // Iterate through debits (oldest first)
+            for (let i = 0; i < user.debits.length; i++) {
+                let item = user.debits[i];
+                if (!item.status || item.status === 'pending') {
+                    if (item.count <= remaining) {
+                        item.status = 'recycled';
+                        remaining -= item.count;
+                    } else {
+                        // Partially recycle this entry
+                        // We split it: one recycled, one pending (remaining)
+                        const countToRecycle = remaining;
+                        const originalCount = item.count;
+
+                        item.count = countToRecycle;
+                        item.status = 'recycled';
+
+                        // Add back the remaining part as a new pending item
+                        user.debits.splice(i + 1, 0, {
+                            itemName: item.itemName,
+                            count: originalCount - countToRecycle,
+                            date: item.date,
+                            status: 'pending'
+                        });
+
+                        remaining = 0;
+                        break;
+                    }
+                }
+                if (remaining <= 0) break;
+            }
+        }
+
+        await user.save();
+        res.send({ status: "ok", data: "Trip completed! Rewards added." });
+    } catch (error) {
+        res.send({ status: "error", data: error });
+    }
+});
 
 app.listen(5001, () => {
     console.log("server started on port 5001");

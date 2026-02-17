@@ -169,21 +169,23 @@ const Home = () => {
                                 <ActivityIndicator size="small" color="#D32F2F" style={{ marginTop: 20 }} />
                             ) : debits.length > 0 ? (
                                 <ScrollView showsVerticalScrollIndicator={false} nestedScrollEnabled={true}>
-                                    {debits.slice().reverse().map((debit, index) => (
-                                        <View key={index} style={authStyles.statItemRow}>
-                                            <View style={{ flexShrink: 1 }}>
-                                                <Text>
-                                                    <Text style={authStyles.statItemName}>{debit.itemName}</Text>
-                                                    <Text style={{ color: '#D32F2F', fontSize: 13, fontWeight: '700' }}>
-                                                        {" "}{debit.count} {debit.count > 1 ? 'items' : 'item'}
+                                    {debits
+                                        .filter(d => !d.status || d.status === 'pending')
+                                        .slice().reverse().map((debit, index) => (
+                                            <View key={index} style={authStyles.statItemRow}>
+                                                <View style={{ flexShrink: 1 }}>
+                                                    <Text>
+                                                        <Text style={authStyles.statItemName}>{debit.itemName}</Text>
+                                                        <Text style={{ color: '#D32F2F', fontSize: 13, fontWeight: '700' }}>
+                                                            {" "}{debit.count} {debit.count > 1 ? 'items' : 'item'}
+                                                        </Text>
                                                     </Text>
-                                                </Text>
-                                                <Text style={authStyles.statItemDate}>
-                                                    {new Date(debit.date).toLocaleDateString()}
-                                                </Text>
+                                                    <Text style={authStyles.statItemDate}>
+                                                        {new Date(debit.date).toLocaleDateString()}
+                                                    </Text>
+                                                </View>
                                             </View>
-                                        </View>
-                                    ))}
+                                        ))}
                                 </ScrollView>
                             ) : (
                                 <View style={{ marginTop: 20, alignItems: 'center' }}>
@@ -216,7 +218,9 @@ const Home = () => {
 
                         <View style={authStyles.weeklyStatItem}>
                             <Text style={[authStyles.weeklyStatValue, { color: '#FF5252' }]}>
-                                {debits.reduce((sum, d) => sum + d.count, 0)}
+                                {debits
+                                    .filter(d => !d.status || d.status === 'pending')
+                                    .reduce((sum, d) => sum + d.count, 0)}
                             </Text>
                             <Text style={authStyles.weeklyStatLabel}>Plastic Used</Text>
                         </View>

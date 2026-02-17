@@ -9,7 +9,8 @@ const UserDetailsSchema = new mongoose.Schema({
         {
             itemName: String,
             date: { type: Date, default: Date.now },
-            count: Number
+            count: Number,
+            status: { type: String, default: 'pending' } // pending, recycled
         }
     ],
     recycledItems: [
@@ -17,6 +18,15 @@ const UserDetailsSchema = new mongoose.Schema({
             itemName: String,
             date: { type: Date, default: Date.now },
             count: Number
+        }
+    ],
+    trips: [
+        {
+            rvmName: String,
+            distance: Number,
+            bottles: Number,
+            credits: Number,
+            date: { type: Date, default: Date.now }
         }
     ]
 }, {

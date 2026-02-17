@@ -91,3 +91,20 @@ EcoReduce is a mobile application designed to help users track their plastic con
 - **Upload Bill**: Upload an existing image of a bill.
 - **Plastic Detection**: Automatically detects plastic items (e.g., "Shampoo", "Bottle") and ignores paper bags (e.g., "Keells Bag").
 - **Tracking**: Adds detected plastic items to your debit list.
+
+## YOLO Model Details
+
+The project utilizes a custom-trained **YOLOv8** model for detecting plastic items.
+
+- **Classes**:
+  - `water_bottle`
+  - `coca`
+  - `pepsi`
+  - `shampoo_bottle`
+
+- **Dataset**:
+  The model was trained on a dataset of approximately **3,272 images**:
+  - **Train**: 2,619 images
+  - **Valid**: 254 images
+  - **Test**: 399 images
+
