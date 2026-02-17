@@ -33,3 +33,13 @@ plastic/.expo/
 plastic/node_modules/
 backend/node_modules/
 21_ENG_121.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# YOLO
+runs/
+yolovn8_plastic_detect_model/runs/
