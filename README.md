@@ -85,12 +85,14 @@ EcoReduce is a mobile application designed to help users track their plastic con
 
 ## Features
 
-- **User Authentication**: Sign up and Login.
-- **Dashboard**: View daily/weekly plastic usage stats (Debit) and saved plastic (Credit).
-- **Scan Bill**: Use the camera to take a picture of a shopping bill.
-- **Upload Bill**: Upload an existing image of a bill.
-- **Plastic Detection**: Automatically detects plastic items (e.g., "Shampoo", "Bottle") and ignores paper bags (e.g., "Keells Bag").
 - **Tracking**: Adds detected plastic items to your debit list.
+- **RVM Mapping**: Google Maps integration showing real-time locations of Reverse Vending Machines (RVMs) across Sri Lanka.
+- **Location Services**: Automatically detects user current location to find the nearest RVM.
+- **Trip Navigation**: Calculates distance and suggests the most efficient recycling trip.
+- **Reward System**: Earn credits based on:
+    - Distance traveled to the RVM (Eco-travel bonus).
+    - Total bottle count recycled.
+- **QR Verification**: Secure trip completion and reward confirmation by scanning a QR code generated at the RVM upon disposal.
 
 ## YOLO Model Details
 
@@ -107,4 +109,13 @@ The project utilizes a custom-trained **YOLOv8** model for detecting plastic ite
   - **Train**: 2,619 images
   - **Valid**: 254 images
   - **Test**: 399 images
+
+## Recycling Flow & Rewards
+
+1. **Map View**: Open the map to see nearby RVM locations in Sri Lanka.
+2. **Select Destination**: Pick an RVM; the app calculates the distance and potential credits.
+3. **Start Trip**: Navigate to the RVM with your collected plastic.
+4. **Deposit & Scan**: After depositing bottles in the RVM, scan the provided QR code to verify the bottle count.
+5. **Get Rewards**: Upon successful QR verification, credits are added to your profile (Distance credits + Bottle count credits).
+6. **Track Progress**: View your total "Credit" (items saved) vs "Debit" (items used) on the dashboard and details page.
 
