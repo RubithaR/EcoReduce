@@ -1,8 +1,8 @@
 {
   "expo": {
     "scheme": "plastic",
-    "name": "plastic",
-    "slug": "plastic",
+    "name": "BinVision",
+    "slug": "binvision",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

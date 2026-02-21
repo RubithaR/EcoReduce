@@ -12,7 +12,8 @@ const Signup = () => {
     const [name, setName] = useState('')
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
-    const [errors, setErrors] = useState({ name: '', email: '', password: '' })
+    const [phoneNumber, setPhoneNumber] = useState('')
+    const [errors, setErrors] = useState({ name: '', email: '', password: '', phoneNumber: '' })
     const router = useRouter()
 
 
@@ -36,6 +37,12 @@ const Signup = () => {
         return ''
     }
 
+    const validatePhoneNumber = (text) => {
+        if (!text) return 'Phone number is required'
+        if (!/^\d{10}$/.test(text)) return 'Enter a valid 10-digit phone number'
+        return ''
+    }
+
     const handleNameChange = (text) => {
         setName(text)
         setErrors(prev => ({ ...prev, name: validateName(text) }))
@@ -51,24 +58,34 @@ const Signup = () => {
         setErrors(prev => ({ ...prev, password: validatePassword(text) }))
     }
 
+    const handlePhoneNumberChange = (text) => {
+        // Only allow numbers
+        const numericText = text.replace(/[^0-9]/g, '')
+        setPhoneNumber(numericText)
+        setErrors(prev => ({ ...prev, phoneNumber: validatePhoneNumber(numericText) }))
+    }
+
     const isNameValid = name && !validateName(name)
     const isEmailValid = email && !validateEmail(email)
     const isPasswordValid = password && !validatePassword(password)
+    const isPhoneNumberValid = phoneNumber && !validatePhoneNumber(phoneNumber)
 
     const handleSignup = async () => {
         const nameErr = validateName(name)
         const emailErr = validateEmail(email)
         const passwordErr = validatePassword(password)
+        const phoneErr = validatePhoneNumber(phoneNumber)
 
-        if (nameErr || emailErr || passwordErr) {
-            setErrors({ name: nameErr, email: emailErr, password: passwordErr })
+        if (nameErr || emailErr || passwordErr || phoneErr) {
+            setErrors({ name: nameErr, email: emailErr, password: passwordErr, phoneNumber: phoneErr })
             return
         }
 
         const userData = {
             name: name,
             email: email,
-            password: password
+            password: password,
+            phoneNumber: phoneNumber
         };
 
         try {
@@ -167,6 +184,25 @@ const Signup = () => {
                                 )}
                             </View>
                             {errors.password ? <Text style={authStyles.errorText}>{errors.password}</Text> : null}
+                        </View>
+
+                        <View style={authStyles.inputGroup}>
+                            <Text style={authStyles.label}>Phone Number</Text>
+                            <View style={[authStyles.inputContainer, errors.phoneNumber ? authStyles.inputError : null]}>
+                                <FontAwesome name="phone" size={20} color="#428475" style={authStyles.inputIcon} />
+                                <TextInput
+                                    style={authStyles.input}
+                                    placeholder="Enter your phone number"
+                                    value={phoneNumber}
+                                    onChangeText={handlePhoneNumberChange}
+                                    keyboardType="phone-pad"
+                                    maxLength={10}
+                                />
+                                {isPhoneNumberValid && (
+                                    <FontAwesome name="check-circle" size={20} color="#2E7D32" style={authStyles.successIcon} />
+                                )}
+                            </View>
+                            {errors.phoneNumber ? <Text style={authStyles.errorText}>{errors.phoneNumber}</Text> : null}
                         </View>
 
                         <View style={styles.buttonContainer}>

@@ -68,6 +68,9 @@ const Login = () => {
             if (data.status === 'ok') {
                 await AsyncStorage.setItem('userName', data.data.name);
                 await AsyncStorage.setItem('userEmail', email);
+                if (data.data.phoneNumber) {
+                    await AsyncStorage.setItem('userPhoneNumber', data.data.phoneNumber);
+                }
                 alert('Login successful!');
                 router.replace('/(tabs)');
             } else {

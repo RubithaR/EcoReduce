@@ -22,7 +22,7 @@ const Welcome = () => {
             </View>
           </View>
 
-          <Text style={authStyles.welcomeTitle}>EcoReduce</Text>
+          <Text style={authStyles.welcomeTitle}>BinVision</Text>
           <Text style={authStyles.welcomeSubtitle}>
             Track, measure & reduce your plastic waste. Join thousands making a real impact.
           </Text>

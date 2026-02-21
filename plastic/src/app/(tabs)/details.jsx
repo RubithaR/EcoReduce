@@ -45,10 +45,8 @@ const Details = () => {
         }, [])
     );
 
-    // Calculate Totals
-    // Only count 'pending' debits for the Total Debit (Usage)
+    // Calculate Totals - Sum of all bottles ever scanned
     const totalDebit = userData.debits ? userData.debits
-        .filter(item => !item.status || item.status === 'pending')
         .reduce((sum, item) => sum + (item.count || 0), 0) : 0;
 
     // Credit is directly from user object (rewards)

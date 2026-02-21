@@ -51,15 +51,21 @@ export default function TabLayout() {
                 }}
             />
             <Tabs.Screen
-                name="details"
+                name="trip"
                 options={{
-                    title: 'Details',
+                    title: 'Trip',
                     tabBarIcon: ({ color, size }) => (
-                        <MaterialCommunityIcons name="file-document-outline" size={size} color={color} />
+                        <MaterialCommunityIcons name="map-marker-path" size={size} color={color} />
                     ),
                 }}
             />
-            
+            <Tabs.Screen
+                name="details"
+                options={{
+                    href: null,
+                }}
+            />
+
         </Tabs>
     );
 }

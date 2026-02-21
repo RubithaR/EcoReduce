@@ -127,9 +127,17 @@ const Home = () => {
         <SafeAreaView style={authStyles.dashContainer}>
             <StatusBar style="dark" translucent={true} />
             <ScrollView showsVerticalScrollIndicator={false}>
-                <View style={authStyles.dashHeader}>
-                    <Text style={authStyles.greetingText}>Good morning,</Text>
-                    <Text style={authStyles.userName}>{userName}</Text>
+                <View style={[authStyles.dashHeader, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}>
+                    <View>
+                        <Text style={authStyles.greetingText}>Good morning,</Text>
+                        <Text style={authStyles.userName}>{userName}</Text>
+                    </View>
+                    <TouchableOpacity
+                        style={{ padding: 10, backgroundColor: '#E8F5E9', borderRadius: 12 }}
+                        onPress={() => router.push('/(tabs)/details')}
+                    >
+                        <MaterialCommunityIcons name="history" size={28} color="#2E7D32" />
+                    </TouchableOpacity>
                 </View>
 
                 <View style={authStyles.scanContainer}>

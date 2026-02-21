@@ -18,6 +18,7 @@ const Trip = () => {
     const [processing, setProcessing] = useState(false);
     const [cameraActive, setCameraActive] = useState(false);
     const [tripData, setTripData] = useState(null);
+    const [userPhoneNumber, setUserPhoneNumber] = useState(null);
 
     // Initialize/Update tripData from params
     useEffect(() => {
@@ -43,6 +44,12 @@ const Trip = () => {
             setProcessing(false);
             setCameraActive(false);
 
+            // Load user phone number
+            (async () => {
+                const phone = await AsyncStorage.getItem('userPhoneNumber');
+                setUserPhoneNumber(phone);
+            })();
+
             return () => {
                 // Optional: cleanup when leaving
                 setCameraActive(false);
@@ -64,47 +71,70 @@ const Trip = () => {
         try {
             // Try parsing as JSON first
             let qrCount;
+            let qrPhone;
             try {
                 const parsed = JSON.parse(data);
                 qrCount = parsed.count || parsed.bottles;
+                qrPhone = parsed.phone || parsed.phoneNumber;
             } catch (e) {
-                // More permissive regex: 
-                // 1. "count...bottle...X" 
-                // 2. "count...X"
-                // 3. "X...bottle"
-                const regex1 = /(?:count.*?bott[le|el]*s?|count)\s*[:=]?\s*(\d+)/i;
-                const regex2 = /(\d+)\s*bott[le|el]*s?/i;
+                // Parse count
+                const regexCount1 = /(?:count.*?bott[le|el]*s?|count)\s*[:=]?\s*(\d+)/i;
+                const regexCount2 = /(\d+)\s*bott[le|el]*s?/i;
+                const matchCount1 = data.match(regexCount1);
+                const matchCount2 = data.match(regexCount2);
 
-                const match1 = data.match(regex1);
-                const match2 = data.match(regex2);
-
-                if (match1) {
-                    qrCount = parseInt(match1[1]);
-                } else if (match2) {
-                    qrCount = parseInt(match2[1]);
-                } else {
-                    // Final fallback: any number that looks like it's the count at the end
+                if (matchCount1) qrCount = parseInt(matchCount1[1]);
+                else if (matchCount2) qrCount = parseInt(matchCount2[1]);
+                else {
                     const endMatch = data.match(/[:\s](\d+)\s*$/);
-                    if (endMatch) {
-                        qrCount = parseInt(endMatch[1]);
-                    }
+                    if (endMatch) qrCount = parseInt(endMatch[1]);
                 }
+
+                // Parse phone
+                const regexPhone = /(?:phone|phoneNumber|mobile)\s*[:=]?\s*(\d{10})/i;
+                const matchPhone = data.match(regexPhone);
+                if (matchPhone) qrPhone = matchPhone[1];
             }
 
             if (qrCount === undefined || isNaN(qrCount)) {
-                // DEBUG: Show the raw data so we can see what's wrong
-                Alert.alert("Invalid QR", `Could not detect bottles.\n\nScanned Data:\n"${data}"\n\nTip: Your QR code must be a "TEXT" QR, not a "URL" or "LINK".`, [
+                Alert.alert("Invalid QR", `Could not detect bottle count.\n\nScanned Data:\n"${data}"`, [
                     { text: "OK", onPress: () => setScanned(false) }
                 ]);
                 return;
             }
 
+            if (!qrPhone) {
+                Alert.alert("Invalid QR", `Could not detect user phone number.\n\nScanned Data:\n"${data}"`, [
+                    { text: "OK", onPress: () => setScanned(false) }
+                ]);
+                return;
+            }
+
+            console.log(`Scanned Phone: ${qrPhone}, User Phone: ${userPhoneNumber}`);
             console.log(`Scanned Count: ${qrCount}, Trip Count: ${tripBottles}`);
 
-            if (qrCount !== tripBottles) {
-                Alert.alert("Mismatch!", `App Count: ${tripBottles}\nRVM Count: ${qrCount}\n\nPlease ensure you deposited all bottles.`, [
+            // 1. Verify User (Phone Number)
+            if (qrPhone !== userPhoneNumber) {
+                Alert.alert("Mismatch User!", `This QR code belongs to another phone number (${qrPhone}).\n\nPlease ensure you are using your own account.`, [
                     { text: "Try Again", onPress: () => setScanned(false) }
                 ]);
+                return;
+            }
+
+            // 2. Verify Count
+            if (qrCount !== tripBottles) {
+                const adjustedCredits = Math.round((tripDistance * 3) + qrCount);
+                Alert.alert(
+                    "Mismatch Count!",
+                    `App Count: ${tripBottles}\nRVM Count: ${qrCount}\n\nDo you want to accept the RVM count? Your credits will be adjusted to ${adjustedCredits}.`,
+                    [
+                        { text: "Try Again", onPress: () => setScanned(false), style: "cancel" },
+                        {
+                            text: "Accept RVM Count",
+                            onPress: () => completeTrip(qrCount, adjustedCredits)
+                        }
+                    ]
+                );
                 return;
             }
 
@@ -117,7 +147,7 @@ const Trip = () => {
         }
     };
 
-    const completeTrip = async () => {
+    const completeTrip = async (finalBottles = tripBottles, finalCredits = tripCredits) => {
         setProcessing(true);
         try {
             const email = await AsyncStorage.getItem('userEmail');
@@ -128,14 +158,14 @@ const Trip = () => {
                     email,
                     rvmName,
                     distance: tripDistance,
-                    bottles: tripBottles,
-                    credits: tripCredits
+                    bottles: finalBottles,
+                    credits: finalCredits
                 }),
             });
             const data = await response.json();
 
             if (data.status === 'ok') {
-                Alert.alert("Success!", `Trip Completed.\nYou earned ${tripCredits} Credits!`, [
+                Alert.alert("Success!", `Trip Completed.\nYou earned ${finalCredits} Credits!`, [
                     {
                         text: "Awesome", onPress: () => {
                             setTripData(null); // Clear local trip state

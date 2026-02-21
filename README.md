@@ -1,6 +1,6 @@
-# EcoReduce - Plastic Tracking Application
+# BinVision - Plastic Tracking Application
 
-EcoReduce is a mobile application designed to help users track their plastic consumption. It allows users to scan bills using their phone camera or upload images to detect plastic items and track their usage.
+BinVision is a mobile application designed to help users track their plastic consumption. It allows users to scan bills using their phone camera or upload images to detect plastic items and track their usage.
 
 ## Project Structure
 

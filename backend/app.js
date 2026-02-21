@@ -28,12 +28,18 @@ app.get("/", (req, res) => {  // call back function
 
 // register api - post
 app.post('/register', async (req, res) => {
-    const { name, email, password } = req.body;
+    const { name, email, password, phoneNumber } = req.body;
 
-    const oldUser = await User.findOne({ email })
+    // Check if user already exists
+    const oldUser = await User.findOne({
+        $or: [{ email }, { phoneNumber }]
+    });
 
     if (oldUser) {
-        return res.send({ status: "error", data: "User already exists!!" })
+        let message = "User already exists!!";
+        if (oldUser.email === email) message = "Email already registered!!";
+        else if (oldUser.phoneNumber === phoneNumber) message = "Phone number already registered!!";
+        return res.send({ status: "error", data: message })
     }
 
     const encryptedPassword = await bcrypt.hash(password, 10);
@@ -42,7 +48,8 @@ app.post('/register', async (req, res) => {
         await User.create({
             name: name,
             email: email,
-            password: encryptedPassword
+            password: encryptedPassword,
+            phoneNumber: phoneNumber
         });
         res.send({ status: "ok", data: "User Created" })
 
@@ -65,7 +72,16 @@ app.post('/login', async (req, res) => {
     const isPasswordCorrect = await bcrypt.compare(password, user.password);
 
     if (isPasswordCorrect) {
-        res.send({ status: "ok", data: { name: user.name, debits: user.debits, credit: user.credit } })
+        res.send({
+            status: "ok",
+            data: {
+                name: user.name,
+                email: user.email,
+                phoneNumber: user.phoneNumber,
+                debits: user.debits,
+                credit: user.credit
+            }
+        })
     } else {
         res.send({ status: "error", data: "Invalid password" })
     }
